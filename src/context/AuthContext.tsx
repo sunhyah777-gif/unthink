@@ -87,8 +87,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const redirectUri = AuthSession.makeRedirectUri();
 
+  // expo-auth-session's Google hook throws synchronously at render time if
+  // webClientId is missing (rather than just disabling itself), so it
+  // always needs a defined value — providers.google below (and the guard
+  // in signInWithGoogle) is what actually gates the feature until a real
+  // client id is configured.
   const [googleRequest, , promptGoogleAsync] = Google.useIdTokenAuthRequest({
-    webClientId: googleClientId,
+    webClientId: googleClientId ?? "unconfigured",
   });
 
   const [kakaoRequest, , promptKakaoAsync] = AuthSession.useAuthRequest(
